@@ -5,10 +5,11 @@
 <meta name="description" content="Marrow Agents is a control panel for five AI agents: an email writer that sends through Gmail, a website visitor tracker, an Instagram views reporter, a chat buddy, and a custom agent. Deep green app with agent tabs on the left and a working panel on the right. Like a personal AI agent dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f7f5,#111211);--card:light-dark(#fff,#1a1b1a);--ink:light-dark(#141414,#ededeb);--mute:light-dark(#77777a,#9a9a9d);--g:#1f8a4c;--gd:#111;--ac:#1f8a4c;--ln:light-dark(#e6e6e2,#2a2b2a)}
+:root{color-scheme:light;--bg:#f7f7f5;--card:#fff;--ink:#141414;--mute:#6f6f73;--g:#1f8a4c;--gd:#111;--ac:#1f8a4c;--ln:#e6e6e2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111211;--card:#1a1b1a;--ink:#ededeb;--mute:#9a9a9d;--ln:#2a2b2a}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:hidden}
 h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
 button,input,textarea,select{font:inherit;font-size:16px}
 button{min-height:44px;border:0;border-radius:999px;padding:0 20px;background:#141414;color:#fff;font-weight:600;cursor:pointer}
@@ -38,13 +39,15 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 @keyframes fl{50%{transform:translateY(-12px) rotate(4deg)}}
 .stage .orb{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#141414;display:grid;place-items:center;color:#fff;font-weight:600;font-size:clamp(13px,1.6vw,17px);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 dialog{border:1px solid var(--ln);border-radius:22px;padding:26px;max-width:460px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog[open]{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:50;box-shadow:0 30px 80px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(4px)}
 dialog h2{font-size:24px;font-weight:500}
 </style>
+<div id="err" style="display:none;background:#e5484d;color:#fff;padding:10px 20px;font-size:14px"></div>
 <div class="top"><div class="brand"><i><svg width="16" height="16" viewBox="0 0 100 100"><rect x="20" y="30" width="12" height="40" rx="6" fill="#fff"/><rect x="68" y="30" width="12" height="40" rx="6" fill="#fff"/></svg></i>marrow agents</div>
 <button id="k-open"><span class="dot" id="k-dot"></span>Keys</button></div>
 <section class="hero"><div><h1>Five agents.<br>One Marrow.</h1>
-<p>They write outreach, watch the website, read Instagram, keep you company, and take on any job you give them.</p>
+<p>Penny writes outreach, Atlas watches the website, Echo reads Instagram, Milo keeps you company, and Nova takes any job you give her.</p>
 <div class="cta"><button id="h-start">Meet the agents</button><button class="alt" id="h-keys">Add your Groq key</button></div></div>
 <div class="stage" id="stage" aria-hidden="true"><div class="orb">marrow<br>.team</div></div></section>
 <dialog id="kd"><h2>Your keys</h2><p class="note" style="margin-top:6px">Saved only in this browser. They never go into the code or the repo.</p>
@@ -92,7 +95,7 @@ nav small{display:block;color:var(--mute);font-size:14px}
 <div id="panels">
 
 <section class="panel" id="p-email">
-<h2>Email agent</h2>
+<h2>Penny <span style="color:var(--mute);font-weight:400">· Email agent</span></h2>
 <p class="lead">Tell it who you're writing to. It drafts the email, you check it, then it opens in Gmail ready to send.</p>
 <label for="e-to">Send to (email)</label><input id="e-to" type="email" placeholder="hello@agency.com">
 <label for="e-who">Who are they and what do you want?</label>
@@ -105,7 +108,7 @@ nav small{display:block;color:var(--mute);font-size:14px}
 </section>
 
 <section class="panel" id="p-site">
-<h2>Website agent</h2>
+<h2>Atlas <span style="color:var(--mute);font-weight:400">· Website agent</span></h2>
 <p class="lead">Log how many people visited marrow.team each day. The agent spots trends and tells you what's working.</p>
 <div class="row" style="align-items:end">
 <div style="flex:1 1 140px"><label for="s-date">Day</label><input id="s-date" type="date"></div>
@@ -121,7 +124,7 @@ nav small{display:block;color:var(--mute);font-size:14px}
 </section>
 
 <section class="panel" id="p-ig">
-<h2>Instagram agent</h2>
+<h2>Echo <span style="color:var(--mute);font-weight:400">· Instagram agent</span></h2>
 <p class="lead">Pulls your Marrow Instagram views through Windsor.ai, then tells you which videos worked and what to post next.</p>
 <div class="row"><select id="ig-range" style="max-width:220px" aria-label="Date range"><option value="last_7d">Last 7 days</option><option value="last_14d">Last 14 days</option><option value="last_30d">Last 30 days</option></select><button id="ig-go">Get views</button></div>
 <div class="stat" id="ig-stat"></div>
@@ -130,16 +133,16 @@ nav small{display:block;color:var(--mute);font-size:14px}
 </section>
 
 <section class="panel" id="p-chat">
-<h2>Chat buddy</h2>
+<h2>Milo <span style="color:var(--mute);font-weight:400">· Chat buddy</span></h2>
 <p class="lead">Just talk. Ideas, stress, school, Marrow, whatever.</p>
 <div class="chat" id="c-log"></div>
 <div class="row"><input id="c-in" placeholder="Say something" style="flex:1 1 220px"><button id="c-go">Send</button><button class="alt" id="c-new">New chat</button></div>
 </section>
 
 <section class="panel" id="p-custom">
-<h2 id="cu-title">Your agent</h2>
+<h2 id="cu-title">Nova</h2>
 <p class="lead">Make your fifth agent. Give it a name and a job, and it remembers both on this device.</p>
-<label for="cu-name">Name</label><input id="cu-name" placeholder="Idea machine">
+<label for="cu-name">Name</label><input id="cu-name" placeholder="Nova">
 <label for="cu-job">Its job</label><textarea id="cu-job" placeholder="Give me 5 video ideas for Marrow every time I ask, in the glass-figure style."></textarea>
 <label for="cu-in">Ask it</label><textarea id="cu-in" placeholder="Go"></textarea>
 <div class="row"><button id="cu-go">Run</button></div>
@@ -152,10 +155,11 @@ nav small{display:block;color:var(--mute);font-size:14px}
 <footer><span>Marrow Agents · built for marrow.team</span><span>Powered by Groq</span></footer>
 
 <script>
+window.onerror=function(m){var e=document.getElementById('err');if(e){e.textContent='Something broke: '+m;e.style.display='block'}};
 {
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('ma_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ma_'+k,JSON.stringify(v))}catch(e){}}};
-const AG=[["email","Email agent","Writes and sends"],["site","Website agent","Daily visitors"],["ig","Instagram agent","Views on posts"],["chat","Chat buddy","Just talk"],["custom",store.get('cuName','')||"Your agent","Build your own"]];
+const AG=[["email","Penny","Email agent: writes and sends"],["site","Atlas","Website agent: daily visitors"],["ig","Echo","Instagram agent: views on posts"],["chat","Milo","Chat buddy: just talk"],["custom",store.get('cuName','')||"Nova","Your agent: any job"]];
 const nav=$('nav');const IC={"email": ["linear-gradient(135deg,#d8e2ff,#c7d5fb)", "<rect x=\"10\" y=\"22\" width=\"80\" height=\"58\" rx=\"22\" fill=\"#4f6bff\"/><rect x=\"36\" y=\"42\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#fff\"/><rect x=\"57\" y=\"42\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#fff\"/>"], "site": ["linear-gradient(135deg,#d6f5d9,#c3ecd0)", "<path d=\"M50 8l11 16 19 3-6 18 10 16-19 4-15 15-15-15-19-4 10-16-6-18 19-3z\" fill=\"#1fb85a\"/><rect x=\"37\" y=\"40\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#fff\"/><rect x=\"56\" y=\"40\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#fff\"/>"], "ig": ["linear-gradient(135deg,#ffe6cc,#fcd9c2)", "<circle cx=\"50\" cy=\"52\" r=\"38\" fill=\"#ff8a1f\"/><circle cx=\"50\" cy=\"52\" r=\"38\" fill=\"none\" stroke=\"#ffb066\" stroke-width=\"5\" stroke-dasharray=\"6 10\"/><rect x=\"37\" y=\"42\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#fff\"/><rect x=\"56\" y=\"42\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#fff\"/>"], "chat": ["linear-gradient(135deg,#ffe0ea,#fbd0dc)", "<path d=\"M14 46c0-20 16-32 36-32s36 12 36 32-16 32-36 32c-6 0-11-1-16-3l-16 8 4-15c-5-6-8-13-8-22z\" fill=\"#ff3d6e\"/><rect x=\"37\" y=\"36\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#fff\"/><rect x=\"56\" y=\"36\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#fff\"/>"], "custom": ["linear-gradient(135deg,#ece2ff,#ddd0fb)", "<rect x=\"18\" y=\"18\" width=\"64\" height=\"64\" rx=\"20\" transform=\"rotate(45 50 50)\" fill=\"#8a4dff\"/><rect x=\"37\" y=\"42\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#fff\"/><rect x=\"56\" y=\"42\" width=\"7\" height=\"16\" rx=\"3.5\" fill=\"#fff\"/>"]};
 function show(k){AG.forEach(a=>{$('p-'+a[0]).classList.toggle('on',a[0]===k);nav.querySelector('[data-k='+a[0]+']').setAttribute('aria-pressed',a[0]===k)});store.set('tab',k)}
 nav.innerHTML='<h2>Pick an agent</h2>'+AG.map(a=>`<button data-k="${a[0]}" aria-pressed="false"><div class="tile" style="background:${IC[a[0]][0]}"><svg viewBox="0 0 100 100" aria-hidden="true">${IC[a[0]][1]}</svg></div><b><span></span></b><small>${a[2]}</small></button>`).join('');
@@ -172,7 +176,15 @@ const kd=$('kd'),openK=()=>{try{kd.showModal()}catch(e){kd.open=true}};const dot
 $('k-open').onclick=openK;$('h-keys').onclick=openK;$('k-close').onclick=()=>kd.close();
 $('h-start').onclick=()=>nav.scrollIntoView({behavior:'smooth'});
 $('k-save').onclick=()=>{K.g=$('k-groq').value.trim();K.w=$('k-win').value.trim();store.set('kg',K.g);store.set('kw',K.w);kd.close();dot();say('Keys saved.')};
+let cs=null,cm=null;const inClaude=!!(window.claude&&window.claude.use);
+if(inClaude){$('k-open').style.display='none';$('h-keys').style.display='none';
+  window.claude.use('sample').then(x=>{cs=x});window.claude.use('mcp').then(x=>{cm=x})}
 async function groq(messages,json){
+  if(inClaude){if(!cs)throw new Error('AI is still connecting, try again in a few seconds');
+    const sys=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n');const rest=messages.filter(m=>m.role!=='system');
+    if(sys&&rest.length)rest[0]={role:'user',content:sys+'\n\n'+rest[0].content};
+    if(json)return JSON.stringify(await cs.json(rest[rest.length-1].content,{modelTier:'quick'}));
+    return (await cs(rest,{modelTier:'quick',cache:false})).text}
   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+K.g},
     body:JSON.stringify({model:'llama-3.3-70b-versatile',messages,temperature:0.7,...(json?{response_format:{type:'json_object'}}:{})})});
   if(!r.ok)throw new Error(r.status===401?'Groq key is wrong':r.status===429?'Too many requests, wait a minute':'Groq error '+r.status);
@@ -180,7 +192,7 @@ async function groq(messages,json){
 }
 const sample={json:async p=>JSON.parse(await groq([{role:'user',content:p}],true))};
 async function ask(input,out){
-  if(!K.g){out.textContent='Add your Groq key at the top first.';openK();return null}
+  if(!K.g&&!inClaude){out.textContent='Add your Groq key first (Keys button, top right).';openK();return null}
   out.textContent='Thinking…';
   try{const t=await groq(typeof input==='string'?[{role:'user',content:input}]:input);out.textContent=t;return t}
   catch(e){out.textContent='Something went wrong: '+e.message;return null}
@@ -190,9 +202,9 @@ async function ask(input,out){
 $('e-go').onclick=async()=>{
   const who=$('e-who').value.trim();if(!who){$('e-who').focus();return}
   const box=$('e-out');
-  if(!K.g){box.textContent='Add your Groq key at the top first.';openK();return}
+  if(!K.g&&!inClaude){box.textContent='Add your Groq key first (Keys button, top right).';openK();return}
   box.textContent='Writing…';
-  try{const d=await sample.json(`You write short cold emails for Hassen, founder of Marrow (marrow.team), a shared team workspace web app with notes, sketching and AI planning. Write like a real person, casual and upfront, under 120 words, no hype words, one clear ask. Recipient: ${who}. Return JSON {"subject":string,"body":string}. Sign off as Hassen, Marrow, marrow.team.`);
+  try{const d=await sample.json(`You are Penny. You write short cold emails for Hassen, founder of Marrow (marrow.team), a shared team workspace web app with notes, sketching and AI planning. Write like a real person, casual and upfront, under 120 words, no hype words, one clear ask. Recipient: ${who}. Return JSON {"subject":string,"body":string}. Sign off as Hassen, Marrow, marrow.team.`);
     $('e-sub').value=d.subject||'';$('e-body').value=d.body||'';box.textContent='Draft ready. Edit it if you want, then send.'}
   catch(e){box.textContent='Couldn\'t write the draft: '+(e.message||e.code)}
 };
@@ -200,6 +212,9 @@ $('e-send').onclick=async()=>{
   const to=$('e-to').value.trim(),sub=$('e-sub').value.trim(),body=$('e-body').value.trim(),box=$('e-out');
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){box.textContent='Add a real email address first.';return}
   if(!body){box.textContent='Write a draft first.';return}
+  if(inClaude&&cm){$('e-send').disabled=true;box.textContent='Sending…';
+    try{await cm.callTool('Gmail cada6807','send_message',{to:[to],subject:sub,body});box.textContent='Sent to '+to+' from marrow.hassen@gmail.com.'}catch(e){box.textContent='Gmail didn\'t send it: '+(e.message||e.code)}
+    $('e-send').disabled=false;return}
   const url='https://mail.google.com/mail/?authuser=marrow.hassen@gmail.com&view=cm&fs=1&to='+encodeURIComponent(to)+'&su='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
   window.open(url,'_blank');box.textContent='Opened in Gmail. Hit Send there.';
   const log=store.get('sent',[]);log.unshift({to,sub,at:new Date().toLocaleString()});store.set('sent',log.slice(0,50));
@@ -214,7 +229,7 @@ function drawSite(){
   const last=log.slice(-14),max=Math.max(1,...last.map(x=>x.n)),tot=log.reduce((s,x)=>s+x.n,0);
   const w7=log.slice(-7).reduce((s,x)=>s+x.n,0);
   $('s-stat').innerHTML=log.length?`<div><b></b><span>latest day</span></div><div><b></b><span>last 7 days</span></div><div><b></b><span>all time</span></div>`:'';
-  if(log.length){const b=$('s-stat').querySelectorAll('b');b[0].textContent=log.at(-1).n;b[1].textContent=w7;b[2].textContent=tot}
+  if(log.length){const b=$('s-stat').querySelectorAll('b');b[0].textContent=log[log.length-1].n;b[1].textContent=w7;b[2].textContent=tot}
   $('s-bars').innerHTML=last.map(x=>`<div class="bar"><span></span><i style="width:${x.n/max*100}%"></i><span></span></div>`).join('');
   $('s-bars').querySelectorAll('.bar').forEach((el,i)=>{const s=el.querySelectorAll('span');s[0].textContent=last[i].d.slice(5);s[1].textContent=last[i].n});
 }
@@ -222,18 +237,13 @@ $('s-add').onclick=()=>{const d=$('s-date').value,n=parseInt($('s-n').value,10);
   const log=store.get('site',[]).filter(x=>x.d!==d);log.push({d,n,w:$('s-what').value.trim()});store.set('site',log);$('s-n').value='';$('s-what').value='';drawSite()};
 $('s-clear').onclick=()=>{if($('s-clear').dataset.sure){store.set('site',[]);drawSite();$('s-clear').textContent='Clear log';delete $('s-clear').dataset.sure}else{$('s-clear').dataset.sure=1;$('s-clear').textContent='Tap again to clear'}};
 $('s-ask').onclick=()=>{const log=store.get('site',[]);if(!log.length){$('s-out').textContent='Add a few days first.';return}
-  ask(`You're a website analyst for Marrow (marrow.team), a startup. Here is the daily visitor log as JSON (d=date, n=visitors, w=what happened): ${JSON.stringify(log.slice(-60))}. In under 150 words, plain text, no markdown: say the trend, which days or actions drove visitors, and 2 concrete things to try this week.`,$('s-out'))};
+  ask(`You are Atlas, the website analyst for Marrow (marrow.team), a startup. Here is the daily visitor log as JSON (d=date, n=visitors, w=what happened): ${JSON.stringify(log.slice(-60))}. In under 150 words, plain text, no markdown: say the trend, which days or actions drove visitors, and 2 concrete things to try this week.`,$('s-out'))};
 drawSite();
 
 /* Instagram */
-$('ig-go').onclick=async()=>{
-  const box=$('ig-out');if(!K.w){box.textContent='Add your Windsor.ai API key at the top to pull Instagram views.';openK();return}
-  $('ig-go').disabled=true;box.textContent='Pulling your posts…';
-  try{
-    const q='https://connectors.windsor.ai/instagram?api_key='+encodeURIComponent(K.w)+'&date_preset='+$('ig-range').value+'&fields=date,media_caption,media_views,media_reach,media_like_count';
-    const res=await fetch(q);if(!res.ok)throw new Error('Windsor error '+res.status);const r={payload:await res.json()};
+async function igShow(r){const box=$('ig-out');
     const rows=(r.payload&&(r.payload.data||r.payload.rows))||[];
-    if(!rows.length){box.textContent='No posts found in that range. Try a longer range.';$('ig-stat').innerHTML='';$('ig-bars').innerHTML='';$('ig-go').disabled=false;return}
+    if(!rows.length){box.textContent='No posts found in that range. Try a longer range.';$('ig-stat').innerHTML='';$('ig-bars').innerHTML='';return}
     const posts=rows.map(x=>({d:String(x.date||''),c:String(x.media_caption||'').slice(0,60),v:+x.media_views||0,r:+x.media_reach||0,l:+x.media_like_count||0})).sort((a,b)=>b.v-a.v);
     const tv=posts.reduce((s,x)=>s+x.v,0),max=Math.max(1,posts[0].v);
     $('ig-stat').innerHTML='<div><b></b><span>total views</span></div><div><b></b><span>posts</span></div><div><b></b><span>avg views per post</span></div>';
@@ -241,7 +251,16 @@ $('ig-go').onclick=async()=>{
     const top=posts.slice(0,10);
     $('ig-bars').innerHTML=top.map(x=>`<div class="bar"><span></span><i style="width:${x.v/max*100}%"></i><span></span></div>`).join('');
     $('ig-bars').querySelectorAll('.bar').forEach((el,i)=>{const s=el.querySelectorAll('span');s[0].textContent=top[i].d.slice(5)||'post';s[0].title=top[i].c;s[1].textContent=top[i].v.toLocaleString()});
-    await ask(`You're the Instagram strategist for Marrow (marrow.team). Posts (d=date, c=caption start, v=views, r=reach, l=likes): ${JSON.stringify(posts.slice(0,25))}. Plain text under 150 words, no markdown: which posts won and why, what flopped, and 2 video ideas for next week.`,box);
+    await ask(`You are Echo, the Instagram strategist for Marrow (marrow.team). Posts (d=date, c=caption start, v=views, r=reach, l=likes): ${JSON.stringify(posts.slice(0,25))}. Plain text under 150 words, no markdown: which posts won and why, what flopped, and 2 video ideas for next week.`,box);
+}
+$('ig-go').onclick=async()=>{
+  const box=$('ig-out');if(inClaude&&cm){$('ig-go').disabled=true;box.textContent='Pulling your posts…';try{let r,t=0;do{r=await cm.callTool('Windsor ai for Social Media','get_data',{connector:'instagram',fields:['date','media_caption','media_views','media_reach','media_like_count'],date_preset:$('ig-range').value});t++}while(r.payload&&r.payload.status==='pending'&&t<6);await igShow(r)}catch(e){box.textContent='Couldn\'t get Instagram data: '+(e.message||e.code)}$('ig-go').disabled=false;return}
+  if(!K.w){box.textContent='Add your Windsor.ai API key at the top to pull Instagram views.';openK();return}
+  $('ig-go').disabled=true;box.textContent='Pulling your posts…';
+  try{
+    const q='https://connectors.windsor.ai/instagram?api_key='+encodeURIComponent(K.w)+'&date_preset='+$('ig-range').value+'&fields=date,media_caption,media_views,media_reach,media_like_count';
+    const res=await fetch(q);if(!res.ok)throw new Error('Windsor error '+res.status);const r={payload:await res.json()};
+    await igShow(r);
   }catch(e){box.textContent='Couldn\'t get Instagram data: '+(e.message||e.code)}
   $('ig-go').disabled=false;
 };
@@ -252,7 +271,7 @@ function drawChat(){const l=$('c-log');l.innerHTML=chat.map(m=>`<div class="msg 
 async function sendChat(){
   const t=$('c-in').value.trim();if(!t)return;$('c-in').value='';chat.push({role:'user',content:t});drawChat();
   const el=document.createElement('div');el.className='msg bot';$('c-log').appendChild(el);
-  const sys={role:'user',content:'(Setup, not from Hassen: you are a friendly, honest chat buddy for Hassen, a college freshman who works full time and is building a startup called Marrow. Keep replies short and natural, like texting a smart friend. Reply to his next messages.)'};
+  const sys={role:'user',content:'(Setup, not from Hassen: you are Milo, a friendly, honest chat buddy for Hassen, a college freshman who works full time and is building a startup called Marrow. Keep replies short and natural, like texting a smart friend. Reply to his next messages.)'};
   const msgs=[sys,{role:'assistant',content:'Got it.'},...chat.slice(-20)];
   const r=await ask(msgs,el);if(r){chat.push({role:'assistant',content:r});store.set('chat',chat.slice(-40))}
   $('c-log').scrollTop=$('c-log').scrollHeight;
@@ -263,11 +282,11 @@ drawChat();
 
 /* Custom */
 $('cu-name').value=store.get('cuName','');$('cu-job').value=store.get('cuJob','');
-const setT=()=>{const n=$('cu-name').value.trim()||'Your agent';$('cu-title').textContent=n;nav.querySelector('[data-k=custom] span').textContent=n};setT();
+const setT=()=>{const n=$('cu-name').value.trim()||'Nova';$('cu-title').textContent=n;nav.querySelector('[data-k=custom] span').textContent=n};setT();
 $('cu-name').oninput=()=>{store.set('cuName',$('cu-name').value);setT()};
 $('cu-job').oninput=()=>store.set('cuJob',$('cu-job').value);
 $('cu-go').onclick=()=>{const job=$('cu-job').value.trim();if(!job){$('cu-job').focus();return}
-  ask(`You are "${$('cu-name').value.trim()||'an agent'}", working for Hassen, founder of Marrow (marrow.team). Your job: ${job}\n\nHassen says: ${$('cu-in').value.trim()||'Go.'}\n\nReply in plain text, no markdown.`,$('cu-out'))};
+  ask(`You are "${$('cu-name').value.trim()||'Nova'}", working for Hassen, founder of Marrow (marrow.team). Your job: ${job}\n\nHassen says: ${$('cu-in').value.trim()||'Go.'}\n\nReply in plain text, no markdown.`,$('cu-out'))};
 }
 </script>
 </body></html>
