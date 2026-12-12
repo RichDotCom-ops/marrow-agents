@@ -111,7 +111,7 @@ nav small{display:block;color:var(--mute);font-size:14px}
 
 <section class="panel" id="p-site">
 <h2>Atlas <span style="color:var(--mute);font-weight:400">· Website agent</span></h2>
-<p class="lead">Atlas counts marrow.team visitors by himself every day and tells you what's working.</p>
+<p class="lead">Atlas counts marrow.team visitors by himself every morning and tells you what's working.</p>
 <div class="out" id="s-auto"></div>
 <details style="margin-top:18px"><summary style="cursor:pointer;font-weight:600">Log a day by hand instead</summary>
 <div class="row" style="align-items:end">
@@ -129,7 +129,7 @@ nav small{display:block;color:var(--mute);font-size:14px}
 
 <section class="panel" id="p-ig">
 <h2>Echo <span style="color:var(--mute);font-weight:400">· Instagram agent</span></h2>
-<p class="lead">Echo checks your Instagram views by herself when you open this page and tells you what to post next.</p>
+<p class="lead">Echo checks your Instagram views by herself every morning and tells you what to post next.</p>
 <div class="row"><select id="ig-range" style="max-width:220px" aria-label="Date range"><option value="last_7d">Last 7 days</option><option value="last_14d">Last 14 days</option><option value="last_30d">Last 30 days</option></select><button id="ig-go">Get views</button></div>
 <div class="stat" id="ig-stat"></div>
 <div class="bars" id="ig-bars"></div>
@@ -273,8 +273,23 @@ $('ig-go').onclick=async()=>{
 /* AUTO: agents run themselves when the page opens inside Claude */
 const day=today();
 function jarr(p){if(Array.isArray(p))return p;if(p&&Array.isArray(p.rows))return p.rows;const t=typeof p==='string'?p:JSON.stringify(p);const m=t.match(/\[\s*\{[\s\S]*?\}\s*\]/);try{return m?JSON.parse(m[0].replace(/\\"/g,'"')):[]}catch(e){return []}}
+async function fromGitHub(){
+  const get=f=>fetch('data/'+f+'?t='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+  const [a,e,p]=await Promise.all([get('atlas.json'),get('echo.json'),get('penny.json')]);
+  const when=o=>o&&o.updated?' (updated '+new Date(o.updated).toLocaleString()+')':'';
+  if(a){store.set('site',a.days||[]);drawSite();$('s-auto').textContent=(a.summary||'')+when(a)}else $('s-auto').textContent='Atlas runs every morning at 7 AM. No report yet.';
+  if(e&&e.posts){igShowStatic(e)}else $('ig-out').textContent='Echo runs every morning at 7 AM. No report yet.';
+  if(p&&p.days&&p.days.length){$('e-auto').textContent=p.days.slice(0,7).map(d=>d.date+' · '+d.city+': '+d.sent.length+' sent'+(d.sent.length?'\n  '+d.sent.map(x=>x.name).join('\n  '):'')).join('\n\n')}else $('e-auto').textContent='Penny emails 10 agencies every weekday at 10:13 AM. Nothing sent yet.';
+}
+function igShowStatic(e){const posts=e.posts,box=$('ig-out');if(!posts.length){box.textContent=e.summary;return}
+  const tv=posts.reduce((s,x)=>s+x.v,0),max=Math.max(1,posts[0].v);
+  $('ig-stat').innerHTML='<div><b></b><span>total views</span></div><div><b></b><span>posts</span></div><div><b></b><span>avg views per post</span></div>';
+  const b=$('ig-stat').querySelectorAll('b');b[0].textContent=tv.toLocaleString();b[1].textContent=posts.length;b[2].textContent=Math.round(tv/posts.length).toLocaleString();
+  const top=posts.slice(0,10);$('ig-bars').innerHTML=top.map(x=>'<div class="bar"><span></span><i style="width:'+(x.v/max*100)+'%"></i><span></span></div>').join('');
+  $('ig-bars').querySelectorAll('.bar').forEach((el,i)=>{const s=el.querySelectorAll('span');s[0].textContent=top[i].d.slice(5)||'post';s[0].title=top[i].c;s[1].textContent=top[i].v.toLocaleString()});
+  box.textContent=e.summary+(e.updated?' (updated '+new Date(e.updated).toLocaleString()+')':'')}
 async function autoRun(){
-  if(!inClaude)return;
+  if(!inClaude){fromGitHub();return}
   let n=0;while(!cm&&n++<40)await new Promise(r=>setTimeout(r,500));
   if(!cm){say('Couldn\'t connect to your apps. Reload the page inside Claude.');return}
   // Penny
