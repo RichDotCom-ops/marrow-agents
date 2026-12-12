@@ -96,7 +96,9 @@ nav small{display:block;color:var(--mute);font-size:14px}
 
 <section class="panel" id="p-email">
 <h2>Penny <span style="color:var(--mute);font-weight:400">· Email agent</span></h2>
-<p class="lead">Tell it who you're writing to. It drafts the email, you check it, then it opens in Gmail ready to send.</p>
+<p class="lead">Penny emails 10 new agencies every weekday at 10:13 AM by herself, from marrow.hassen@gmail.com. Here's what she sent this week.</p>
+<div class="out" id="e-auto"></div>
+<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:600">Write one extra email yourself</summary>
 <label for="e-to">Send to (email)</label><input id="e-to" type="email" placeholder="hello@agency.com">
 <label for="e-who">Who are they and what do you want?</label>
 <textarea id="e-who" placeholder="A small marketing agency in Louisville. Introduce Marrow and ask for a 15 minute call."></textarea>
@@ -104,12 +106,14 @@ nav small{display:block;color:var(--mute);font-size:14px}
 <label for="e-sub">Subject</label><input id="e-sub">
 <label for="e-body">Email</label><textarea id="e-body" style="min-height:200px"></textarea>
 <div class="row"><button id="e-send">Open in Marrow Gmail</button></div>
-<div class="out" id="e-out"></div>
+<div class="out" id="e-out"></div></details>
 </section>
 
 <section class="panel" id="p-site">
 <h2>Atlas <span style="color:var(--mute);font-weight:400">· Website agent</span></h2>
-<p class="lead">Log how many people visited marrow.team each day. The agent spots trends and tells you what's working.</p>
+<p class="lead">Atlas counts marrow.team visitors by himself every day and tells you what's working.</p>
+<div class="out" id="s-auto"></div>
+<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:600">Log a day by hand instead</summary>
 <div class="row" style="align-items:end">
 <div style="flex:1 1 140px"><label for="s-date">Day</label><input id="s-date" type="date"></div>
 <div style="flex:1 1 140px"><label for="s-n">Visitors</label><input id="s-n" type="number" min="0" inputmode="numeric"></div>
@@ -120,12 +124,12 @@ nav small{display:block;color:var(--mute);font-size:14px}
 <div class="bars" id="s-bars"></div>
 <div class="row"><button id="s-ask">Ask the agent what's going on</button><button class="alt" id="s-clear">Clear log</button></div>
 <div class="out" id="s-out"></div>
-<p class="note">Visitor numbers come from your site's analytics (like Vercel, Cloudflare or GoatCounter). This page can't read your site traffic by itself.</p>
+</details>
 </section>
 
 <section class="panel" id="p-ig">
 <h2>Echo <span style="color:var(--mute);font-weight:400">· Instagram agent</span></h2>
-<p class="lead">Pulls your Marrow Instagram views through Windsor.ai, then tells you which videos worked and what to post next.</p>
+<p class="lead">Echo checks your Instagram views by herself when you open this page and tells you what to post next.</p>
 <div class="row"><select id="ig-range" style="max-width:220px" aria-label="Date range"><option value="last_7d">Last 7 days</option><option value="last_14d">Last 14 days</option><option value="last_30d">Last 30 days</option></select><button id="ig-go">Get views</button></div>
 <div class="stat" id="ig-stat"></div>
 <div class="bars" id="ig-bars"></div>
@@ -264,6 +268,36 @@ $('ig-go').onclick=async()=>{
   }catch(e){box.textContent='Couldn\'t get Instagram data: '+(e.message||e.code)}
   $('ig-go').disabled=false;
 };
+
+
+/* AUTO: agents run themselves when the page opens inside Claude */
+const day=today();
+function jarr(p){if(Array.isArray(p))return p;if(p&&Array.isArray(p.rows))return p.rows;const t=typeof p==='string'?p:JSON.stringify(p);const m=t.match(/\[\s*\{[\s\S]*?\}\s*\]/);try{return m?JSON.parse(m[0].replace(/\\"/g,'"')):[]}catch(e){return []}}
+async function autoRun(){
+  if(!inClaude)return;
+  let n=0;while(!cm&&n++<40)await new Promise(r=>setTimeout(r,500));
+  if(!cm){say('Couldn\'t connect to your apps. Reload the page inside Claude.');return}
+  // Penny
+  cm.callTool('Gmail cada6807','search_threads',{query:'in:sent subject:"15 minutes to show you Marrow" newer_than:7d',pageSize:50,view:'THREAD_VIEW_METADATA_ONLY'}).then(r=>{
+    const th=(r.payload&&r.payload.threads)||[];const by={};
+    th.forEach(t=>{const m=(t.messages&&t.messages[0])||t;const d=String(m.date||'').slice(0,10)||'?';const to=((m.toRecipients||[])[0])||'';(by[d]=by[d]||[]).push(String(to))});
+    const days=Object.keys(by).sort().reverse();
+    $('e-auto').textContent=th.length?th.length+' emails sent in the last 7 days.\n\n'+days.map(d=>d+'  ('+by[d].length+')\n  '+by[d].join('\n  ')).join('\n\n'):'No outreach emails sent in the last 7 days. Her last run may have hit your usage limit; she tries again next weekday at 10:13 AM.';
+  }).catch(e=>{$('e-auto').textContent='Couldn\'t read Penny\'s sent mail: '+(e.message||e.code)});
+  // Atlas
+  $('s-auto').textContent='Atlas is counting visitors…';
+  cm.callTool('Supabase','execute_sql',{project_id:'lgqqfnxpvefjwcqyvmxw',query:"select to_char((at at time zone 'America/New_York')::date,'YYYY-MM-DD') as d, count(distinct coalesce(vk,id::text)) as n, count(*) filter (where src ilike '%insta%') as ig from public.morrow_visits where at > now() - interval '14 days' group by 1 order by 1"}).then(async r=>{
+    const rows=jarr(r.payload).map(x=>({d:String(x.d),n:+x.n||0,w:(+x.ig||0)+' from Instagram'}));
+    if(!rows.length){$('s-auto').textContent='No visits found in the last 14 days.';return}
+    store.set('site',rows);drawSite();
+    const key='atlas_'+day,c=store.get(key,'');if(c){$('s-auto').textContent=c;return}
+    const t=await ask('You are Atlas, the website analyst for Marrow (marrow.team). Daily unique visitors for the last 14 days (d=date, n=visitors, w=how many from Instagram): '+JSON.stringify(rows)+'. Plain text under 110 words, no markdown: the trend, the best day and why it might have been, and 1 thing to try today.',$('s-auto'));
+    if(t)store.set(key,t);
+  }).catch(e=>{$('s-auto').textContent='Atlas couldn\'t read visits: '+(e.message||e.code)});
+  // Echo
+  const ek='echo_'+day;if(!store.get(ek,'')){store.set(ek,1);$('ig-go').click()}
+}
+autoRun();
 
 /* Chat */
 let chat=store.get('chat',[]);
